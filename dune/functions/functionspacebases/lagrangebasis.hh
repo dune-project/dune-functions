@@ -8,6 +8,9 @@
 #define DUNE_FUNCTIONS_FUNCTIONSPACEBASES_LAGRANGEBASIS_HH
 
 #include <array>
+#include <bitset>
+#include <cstdint>
+#include <tuple>
 #include <type_traits>
 #include <vector>
 
@@ -49,7 +52,7 @@ namespace Experimental {
  *
  * The FaceOrientations class provides the orientation of all faces
  * of a grid element in 2d and 3d relative to their canonical orientation
- * provided by the respective ReferenceElement.
+ * provided by the respective \ref ReferenceElement.
  *
  * Since 0d-faces (a.k.a. vertices) only have a single orientation this is only
  * relevant for 1d-faces (edges) and 2d faces (triangles and quadrilaterals).
@@ -62,11 +65,11 @@ namespace Experimental {
  * The internal encoding of a face orientation describes how its _global orientation_
  * can be mapped to its _local orientation_. These two orientations are defined as follows:
  *
- * * The `ReferenceElement` of a grid element provides a _canonical local orientation_
- *   for each face which is induced by the order of the face vertices in the `ReferenceElement`.
+ * * The \ref ReferenceElement of a grid element provides a _canonical local orientation_
+ *   for each face which is induced by the order of the face vertices in the \ref ReferenceElement.
  *   This orientation associates zero-based consecutive local indices to the vertices of
  *   a face. Since the local orientation depends on the mapping of the element to the
- *   `ReferenceElement`, the same face may have different local orientations when viewed
+ *   \ref ReferenceElement, the same face may have different local orientations when viewed
  *   from different adjacent grid elements.
  *
  * * Given a set of globally unique vertex indices or ids, we can also associate a
@@ -75,7 +78,8 @@ namespace Experimental {
  *   vertices within the face (one for an edge, two for a 2d-face) we again select
  *   the one with the smallest global id and denote it by \f$P_1\f$. Then there is a unique
  *   automorphisms of the face that maps the edge \f$(P_0,P_1)\f$ to the edge with local
- *   vertex indices 0 and 1. We identify this automorphism with the face orientation.
+ *   vertex indices 0 and 1 in the \ref ReferenceElement.
+ *   We identify this automorphism with the face orientation.
  *
  * **Binary encoding of all face orientations**
  *
@@ -89,7 +93,7 @@ namespace Experimental {
  * Since we have at most 12 edges and 6 2d-faces for elements up to dimension 3
  * we can use a bitfield with 36 bits as underlying storage.
  * The 12 lowest order bits encode the 1d-face orientations. These are followed
- * by 6 block with 4 bits for the 2d-faces.
+ * by 6 blocks of 4 bits for the 2d-faces.
  *
  * * For a 1d-face (edge) the bit is unset if local and global
  *   orientation coincide and set if the edge needs to be flipped.
@@ -117,91 +121,117 @@ namespace Experimental {
  * be used for a table lookup of the face DOF permutation required to
  * uniquely identify face DOFs for higher order Lagrange elements.
  *
+ * **Example**
+ *
+ * An example for a quadrilateral face is given in the following picture with local orientation
+ * according to the \ref ReferenceElement on the left and global orientation
+ * given global vertex ids on the right. The red primary vertex and edge
+ * are determined by the vertex with smallest id (here 0) and its neighbor with
+ * smallest id (here 2). To map the global orientation to the local orientation
+ * of this quadrilateral (bit-encoding `1000`) we need one (bit-encoding `0001`)
+ * counter-clockwise rotation to move the primary vertex to the lower left
+ * and one (bit-encoding `0100`) reflection to properly orient the primary edge.
+ * Hence this quadrilateral corresponds to the automorphisms \f$s^1 r^1\f$
+ * with bit-encoding `1101` and face orientation index 13.
+ *
+ * @image html "face-orientations.svg" "Global orientation of a quadrilateral face"
+ *
+ * **Orientation tables**
+ *
  * The following tables depict all possible face orientations for triangle or
  * quadrilateral 2d-faces. Vertices and edges of the face are both enumerated
- * according to the `ReferenceElement`.
+ * according to the \ref ReferenceElement.
  * The global vertex ids are for simplicity denoted as 0,1,2,3 while any selection
  * of pairwise different less-than comparable ids can be used.
  * The primary edge is the one that induces the global orientations, i.e., connecting
  * the vertex with smallest id to its neighbors with smallest id. The edge orientations
  * in the table indicate if the (globally oriented) edge of the face is flipped
- * with respect to the `ReferenceElement`.
+ * with respect to the \ref ReferenceElement.
  *
  * **Triangle orientations**
  *
- * | Global vertex ids              | edge orientations | primary edge | rotations | reflection  | automorphism  | is quadrilateral  | bit-encoding  | index |
- * |--------------------------------|-------------------|--------------|-----------|-------------|---------------|-------------------|---------------|-------|
- * | 0,1,2                          | 0,0,0             | 0->1         | 0         | no          | \f$s^0 r^0\f$ | no                | 0000          | 0     |
- * | 1,2,0                          | 0,1,1             | 2->0         | 1         | no          | \f$s^0 r^1\f$ | no                | 0001          | 1     |
- * | 2,0,1                          | 1,1,0             | 1->0         | 2         | no          | \f$s^0 r^2\f$ | no                | 0010          | 2     |
- * | unused                         |                   |              | 3         | no          | \f$s^0 r^3\f$ | no                | 0011          | 3     |
- * | 0,2,1                          | 0,0,1             | 0->2         | 0         | yes         | \f$s^1 r^0\f$ | no                | 0100          | 4     |
- * | 2,1,0                          | 1,1,1             | 2->1         | 1         | yes         | \f$s^1 r^1\f$ | no                | 0101          | 5     |
- * | 1,0,2                          | 1,0,0             | 1->0         | 2         | yes         | \f$s^1 r^2\f$ | no                | 0110          | 6     |
- * | unused                         |                   |              | 3         | yes         | \f$s^1 r^3\f$ | no                | 0111          | 7     |
+ * | Global vertex ids | edge orientations | primary edge | rotations | reflection | automorphism            | is quadrilateral | bit-encoding | index |
+ * |-------------------|-------------------|--------------|-----------|------------|-------------------------|------------------|--------------|-------|
+ * | 0,1,2             | 0,0,0             | 0->1         | 0         | no         | \f$s^0 r^0\f$           | no               | 0000         | 0     |
+ * | 1,2,0             | 0,1,1             | 2->0         | 1         | no         | \f$s^0 r^1\f$           | no               | 0001         | 1     |
+ * | 2,0,1             | 1,1,0             | 1->2         | 2         | no         | \f$s^0 r^2\f$           | no               | 0010         | 2     |
+ * | unused            |                   |              | 3         | no         | \f$s^0 r^3 = s^0 r^0\f$ | no               | 0011         | 3     |
+ * | 0,2,1             | 0,0,1             | 0->2         | 0         | yes        | \f$s^1 r^0\f$           | no               | 0100         | 4     |
+ * | 2,1,0             | 1,1,1             | 2->1         | 1         | yes        | \f$s^1 r^1\f$           | no               | 0101         | 5     |
+ * | 1,0,2             | 1,0,0             | 1->0         | 2         | yes        | \f$s^1 r^2\f$           | no               | 0110         | 6     |
+ * | unused            |                   |              | 3         | yes        | \f$s^1 r^3 = s^1 r^0\f$ | no               | 0111         | 7     |
  *
- * Notice that using 4 bits is redundant for a triangle since only 0,1, or 2 rotations
+ * @note
+ * Using 4 bits is redundant for a triangle since only 0,1, or 2 rotations
  * are relevant leading to the unused indices 3 and 7. Similarly only six combinations
  * of edge orientations are possible for triangle
  *
  * **Quadrilateral orientations**
  *
- * | Global vertex ids              | edge orientations | primary edge | rotations | reflection  | automorphism  | is quadrilateral  | bit-encoding  | index |
- * |--------------------------------|-------------------|--------------|-----------|-------------|---------------|-------------------|---------------|-------|
- * | 0,1,2,3                        | 0,0,0,0           | 0->1         | 0         | no          | \f$s^0 r^0\f$ | yes               | 1000          | 8     |
- * | 0,1,3,2                        | 0,0,0,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 0,2,3,1                        | 0,1,0,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 1,2,0,3                        | 1,0,0,0           | 2->0         | 1         | no          | \f$s^0 r^1\f$ | yes               | 1001          | 9     |
- * | 1,3,0,2                        | 1,1,0,0           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 2,1,0,3                        | 1,0,1,0           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 2,3,1,0                        | 1,1,0,1           | 3->2         | 2         | no          | \f$s^0 r^2\f$ | yes               | 1010          | 10    |
- * | 3,2,1,0                        | 1,1,1,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 1,3,2,0                        | 0,1,0,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 2,0,3,1                        | 0,0,1,1           | 1->3         | 3         | no          | \f$s^0 r^3\f$ | yes               | 1011          | 11    |
- * | 3,0,2,1                        | 1,0,1,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 3,0,1,2                        | 1,0,1,0           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 0,2,1,3                        | 0,0,0,0           | 0->2         | 0         | yes         | \f$s^1 r^0\f$ | yes               | 1100          | 12    |
- * | 0,3,1,2                        | 0,1,0,0           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 0,3,2,1                        | 0,1,0,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 2,3,0,1                        | 1,1,0,0           | 2->3         | 1         | yes         | \f$s^1 r^1\f$ | yes               | 1101          | 13    |
- * | 3,2,0,1                        | 1,1,1,0           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 3,1,0,2                        | 1,0,1,0           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 2,1,3,0                        | 0,1,1,1           | 3->1         | 2         | yes         | \f$s^1 r^2\f$ | yes               | 1110          | 14    |
- * | 3,1,2,0                        | 1,1,1,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 1,2,3,0                        | 0,1,0,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 1,0,2,3                        | 0,0,1,0           | 1->0         | 3         | yes         | \f$s^1 r^3\f$ | yes               | 1111          | 15    |
- * | 1,0,3,2                        | 0,0,1,1           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
- * | 2,0,1,3                        | 1,0,1,0           | ^            | ^         | ^           | ^             | ^                 | ^             | ^     |
+ * | Global vertex ids | edge orientations | primary edge | rotations | reflection | automorphism  | is quadrilateral | bit-encoding | index |
+ * |-------------------|-------------------|--------------|-----------|------------|---------------|------------------|--------------|-------|
+ * | 0,1,2,3           | 0,0,0,0           | 0->1         | 0         | no         | \f$s^0 r^0\f$ | yes              | 1000         | 8     |
+ * | 0,1,3,2           | 0,0,0,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 0,2,3,1           | 0,1,0,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 1,2,0,3           | 1,0,0,0           | 2->0         | 1         | no         | \f$s^0 r^1\f$ | yes              | 1001         | 9     |
+ * | 1,3,0,2           | 1,1,0,0           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 2,1,0,3           | 1,0,1,0           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 2,3,1,0           | 1,1,0,1           | 3->2         | 2         | no         | \f$s^0 r^2\f$ | yes              | 1010         | 10    |
+ * | 3,2,1,0           | 1,1,1,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 1,3,2,0           | 0,1,0,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 2,0,3,1           | 0,0,1,1           | 1->3         | 3         | no         | \f$s^0 r^3\f$ | yes              | 1011         | 11    |
+ * | 3,0,2,1           | 1,0,1,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 3,0,1,2           | 1,0,1,0           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 0,2,1,3           | 0,0,0,0           | 0->2         | 0         | yes        | \f$s^1 r^0\f$ | yes              | 1100         | 12    |
+ * | 0,3,1,2           | 0,1,0,0           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 0,3,2,1           | 0,1,0,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 2,3,0,1           | 1,1,0,0           | 2->3         | 1         | yes        | \f$s^1 r^1\f$ | yes              | 1101         | 13    |
+ * | 3,2,0,1           | 1,1,1,0           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 3,1,0,2           | 1,0,1,0           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 2,1,3,0           | 0,1,1,1           | 3->1         | 2         | yes        | \f$s^1 r^2\f$ | yes              | 1110         | 14    |
+ * | 3,1,2,0           | 1,1,1,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 1,2,3,0           | 0,1,0,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 1,0,2,3           | 0,0,1,0           | 1->0         | 3         | yes        | \f$s^1 r^3\f$ | yes              | 1111         | 15    |
+ * | 1,0,3,2           | 0,0,1,1           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
+ * | 2,0,1,3           | 1,0,1,0           | ^            | ^         | ^          | ^             | ^                | ^            | ^     |
  *
- * Notice that there are always three possible permutations of vertex ids for a
+ * @note
+ * There are always three possible permutations of vertex ids for a
  * quadrilateral that lead to the same primary edge and thus the same orientation.
  * This corresponds to the fact that the dihedral group \f$D_4\f$ of quadrilateral
  * automorphisms is a subgroup of the symmetric group \f$S_4\f$ of all vertex permutations.
  * Furthermore for a quadrilateral the face orientation
  * cannot be deduced from the edge orientations alone.
  *
- * **Complexity bounds**
+ * **Complexity**
  *
- * The algorithm to compute the orientations of the faces uses in the constructor
- * of \ref FaceOrientations tries to minimize the number of vertex index comparisons
- * while preventing the use of full lookup tables
- * because the latter can become very large in 3d. In general we need one comparison
- * per edge and additional one or two comparisons per quadrilateral face.
- * The following table lists the number of minimal an maximal number of comparisons
- * of the implemented algorithm for the respective geometry types.
- * For comparison this also lists the number of comparisons
- * in an [optimal sorting network](https://en.wikipedia.org/wiki/Sorting_network)
- * of appropriate size.
+ * The constructor of \ref FaceOrientations computes the orientations of all faces
+ * from comparisons of pairs of vertex ids (or indices). To optimize the performance
+ * the results of these comparisons are used to lookup the face orientations in
+ * compile time tables. To this end vertex-id comparisons are done for each edge
+ * of the element and for each diagonal of the quadrilateral faces.
  *
- * | Geometry type | number of vertices | min. index comparisons | max. index comparisons | optimal sorting network |
- * |---------------|--------------------|------------------------|------------------------|-------------------------|
- * | line          | 2                  | 0                      | 0                      | 1                       |
- * | triangle      | 3                  | 3                      | 3                      | 3                       |
- * | quadrilateral | 4                  | 5                      | 6                      | 5                       |
- * | tetrahedron   | 4                  | 6                      | 6                      | 5                       |
- * | pyramid       | 5                  | 9                      | 10                     | 9                       |
- * | prism         | 6                  | >=12                   | <=15                   | 12                      |
- * | hexahedron    | 8                  | >=18                   | <=24                   | 19                      |
+ * The number of resulting id comparisons is in general suboptimal, since the full
+ * orientations information could be deduced from an optimal sorting network which
+ * requires fewer comparisons. However, reducing the number of comparisons requires
+ * to do branching depending on previous comparison results. In contrast, the
+ * algorithm used here is branch-less and fully-unrollable at compile time which
+ * leads to measurably faster code even in case of large id types (e.g. the `GlobalId`
+ * type of `ALUGrid<...>`).
+ *
+ * The following table lists the number of comparisons used
+ * in \ref FaceOrientations in contrast to the number in an
+ * [optimal sorting network](https://en.wikipedia.org/wiki/Sorting_network) of appropriate size.
+ *
+ * | GeometryType  | number of vertices | index comparisons | optimal sorting network |
+ * |---------------|--------------------|-------------------|-------------------------|
+ * | line          | 2                  | 0                 | 1                       |
+ * | triangle      | 3                  | 3                 | 3                       |
+ * | quadrilateral | 4                  | 4                 | 5                       |
+ * | tetrahedron   | 4                  | 6                 | 5                       |
+ * | pyramid       | 5                  | 10                | 9                       |
+ * | prism         | 6                  | 15                | 12                      |
+ * | hexahedron    | 8                  | 24                | 19                      |
  *
  */
 template<std::size_t dim>
@@ -215,129 +245,202 @@ class FaceOrientations
 
   static constexpr Data singleFacetMask = (1<<bitsPerFacet) - 1;
 
-  // Offset of the 2d facet within the bitfield
+  //! Compute offset to 2d facet in internal binary representation
   static constexpr auto facetBitOffset(int subEntity)
   {
     return maxEdges + bitsPerFacet*subEntity;
   }
 
-  template<unsigned int blockSize, class T>
-  static constexpr T getBitBlock(const T& bits, unsigned int i)
+  /**
+   * \brief Internal utility to compare ids from range
+   *
+   * \param ids A range of less-than comparable ids
+   * \param c A range of size-2 ranges of indices into \p ids
+   *
+   * Given a range \p ids of ids and a range of index pairs \p c, this
+   * checks for each pair (`c[k][0]`,`c[k][1]`) of indices if the condition
+   * `ids[c[k][1]] < ids[c[k][0]]` holds true and returns the result of
+   * all comparisons binary encoded as the lowest order bits of a uint32_t.
+   */
+  template<class I, std::size_t n>
+  static constexpr auto compare(const auto& ids, const std::array<std::array<I, 2>, n>& c)
   {
-    constexpr T blockMask = (1 << (blockSize)) - 1;
-    return (bits >> (blockSize*i)) & blockMask;
+    static_assert(n<=32);
+    return Dune::unpackIntegerSequence([&](auto... k) {
+      return ( (uint32_t(ids[c[k][1]] < ids[c[k][0]]) << k) | ... | uint8_t(0) );
+    }, std::make_index_sequence<n>{});
   }
 
   /**
-   * \brief Compute orientation of line-face with given index from range global vertex indices
+   * \brief Internal utility to compute a face orientation index
    *
-   * \param vertexIndices Range of global indices of the face
-   * \param re Reference element of the entity
-   * \param subEntity Local index of the line-face
-   *
-   * This computes the line orientation directly from the vertex indices.
+   * \param elementPattern A bit pattern encoding the comparison results for the whole element
+   * \param faceComparisons An array of indices to the comparisons needed to deduce the face orientation
+   * \param lookUpTable A table of face orientation indices indexed by the face comparisons result
    */
-  constexpr void computeEdgeOrientation(const auto& vertexIndices, const auto& re, int subEntity)
+  template<class I, std::size_t n>
+  static constexpr uint8_t computeFaceOrientationIndex(const auto& elementPattern, const std::array<I, n>& faceComparisons, const auto& lookUpTable)
   {
-    data_[subEntity] = vertexIndices[0] > vertexIndices[1];
+    auto facePattern = Dune::unpackIntegerSequence([&](auto... k) {
+      return ( (uint8_t((elementPattern >> faceComparisons[k]) & 1u) << k) | ... | uint8_t(0));
+    }, std::make_index_sequence<n>{});
+    return lookUpTable[facePattern];
   }
 
-  /**
-   * \brief Compute orientation of triangle-face with given index from range global vertex indices
-   *
-   * \param vertexIndices Range of global indices of the face
-   * \param re Reference element of the entity
-   * \param subEntity Local index of the triangle-face
-   *
-   * This assumes the orientations of the edges of the triangle have already
-   * been computed and uses these orientations to avoid index comparisons.
-   * Since the triangle orientation is fully determined by the edge orientations,
-   * no further index comparisons are required.
-   */
-  constexpr void computeTriangleOrientation(const auto& vertexIndices, const auto& re, int subEntity)
+  // The TriangleFaceInfo and QuadrilateralFaceInfo structs encode a 2d face
+  // of respective type within a 3d element.
+  // The faceComparisons data member is a list of indices to
+  // the vertex comparisons needed to deduce face orientation.
+  // The indices are with respect to the full element comparison
+  // list.
+  // A generator for the lookup tables can be found in the faceorientationtest.cc.
+
+  struct TriangleFaceInfo
   {
-    // All possible triangle orientations are stored in a binary encoded lookup table.
-    // We map the orientations of the three adjacent edges to a flat
-    // index in 0,...,7 and use it to access a 4 bit block in the
-    // table encoding the triangle orientation.
-    // The leading bit is always zero to indicate that the face is a triangle.
-    constexpr uint32_t edgeOrientationsToTriangleOrientation = 0b0101'0001'0011'0100'0010'0011'0110'0000;
-    auto edgeOrientations = (data_[re.subEntity(subEntity, 1, 0, 2)] << 0)
-                          | (data_[re.subEntity(subEntity, 1, 1, 2)] << 1)
-                          | (data_[re.subEntity(subEntity, 1, 2, 2)] << 2);
-    auto faceOrientation = getBitBlock<4>(edgeOrientationsToTriangleOrientation, edgeOrientations);
-    // Set bits associated to this facet.
-    data_ |= (Data(faceOrientation) << facetBitOffset(subEntity));
-  }
+    constexpr auto orientationIndex(auto elementPattern) const
+    {
+      constexpr auto lookUpTable = std::array<uint8_t, 8>{
+         0, 6, 0, 2, 4, 0, 1, 5
+      };
+      return computeFaceOrientationIndex(elementPattern, faceComparisons, lookUpTable);
+    }
+    std::array<uint8_t, 3> faceComparisons;
+  };
+
+  struct QuadrilateralFaceInfo
+  {
+    constexpr auto orientationIndex(auto elementPattern) const
+    {
+      constexpr auto lookUpTable = std::array<uint8_t, 64>{
+         0,  0,  0, 13,  0, 13,  0, 13,
+         0,  0, 10, 10,  0,  0,  0, 10,
+         0,  0,  0,  0,  0, 11,  0,  0,
+         0,  0, 14,  0, 11, 11, 14, 14,
+        12,  9, 12,  9,  0,  9,  0,  0,
+         0,  0, 12,  0,  0,  0,  0,  0,
+         8,  0,  0,  0, 15, 15,  0,  0,
+         8,  0,  8,  0, 15,  0,  0,  0
+      };
+      return computeFaceOrientationIndex(elementPattern, faceComparisons, lookUpTable);
+    }
+    std::array<uint8_t, 6> faceComparisons;
+  };
+
+  // For each geometry type the respective *Info struct statically stores
+  // the list of edges and for 3d geometry types additionally the list of
+  // face diagonals. Each edge or diagonal is stored as vertex index pair.
+  // Additionally this stores (Triangle|Quadrilateral)FaceInfo objects
+  // for each 2d face that encode the edges and diagonals of these faces.
+  // All information could also be obtained from the reference elements.
+  // But having this as constexpr arrays allows for a branch-less implementation
+  // to compute the face orientations that can be fully unrolled at compile time.
+
+  struct TriangleInfo {
+    static constexpr auto edges = std::array<std::array<uint8_t, 2>, 3>{{
+      { 0, 1 }, { 0, 2 }, { 1, 2 }
+    }};
+  };
+
+  struct QuadrilateralInfo {
+    static constexpr auto edges = std::array<std::array<uint8_t, 2>, 4>{{
+      { 0, 2 }, { 1, 3 }, { 0, 1 }, { 2, 3 }
+    }};
+  };
+
+  struct TetrahedronInfo {
+    static constexpr auto edges = std::array<std::array<uint8_t, 2>, 6>{{
+      { 0, 1 }, { 0, 2 }, { 1, 2 }, { 0, 3 }, { 1, 3 }, { 2, 3 }
+    }};
+    static constexpr auto diagonals = std::array<std::array<uint8_t, 2>, 0>{};
+    static constexpr auto faces = std::array<TriangleFaceInfo, 4>{{
+      TriangleFaceInfo{{ 0, 1, 2 }},
+      TriangleFaceInfo{{ 0, 3, 4 }},
+      TriangleFaceInfo{{ 1, 3, 5 }},
+      TriangleFaceInfo{{ 2, 4, 5 }}
+    }};
+  };
+
+  struct HexahedronInfo {
+    static constexpr auto edges = std::array<std::array<uint8_t, 2>, 12>{{
+      { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }, { 0, 2 }, { 1, 3 }, { 0, 1 }, { 2, 3 }, { 4, 6 }, { 5, 7 }, { 4, 5 }, { 6, 7 }
+    }};
+    static constexpr auto diagonals = std::array<std::array<uint8_t, 2>, 12>{{
+      { 4, 2 }, { 6, 0 }, { 5, 3 }, { 7, 1 }, { 4, 1 }, { 5, 0 }, { 6, 3 }, { 7, 2 }, { 2, 1 }, { 3, 0 }, { 6, 5 }, { 7, 4 }
+    }};
+    static constexpr auto faces = std::array<QuadrilateralFaceInfo, 6>{{
+      QuadrilateralFaceInfo{{  0,  2,  4,  8, 12, 13 }},
+      QuadrilateralFaceInfo{{  1,  3,  5,  9, 14, 15 }},
+      QuadrilateralFaceInfo{{  0,  1,  6, 10, 16, 17 }},
+      QuadrilateralFaceInfo{{  2,  3,  7, 11, 18, 19 }},
+      QuadrilateralFaceInfo{{  4,  5,  6,  7, 20, 21 }},
+      QuadrilateralFaceInfo{{  8,  9, 10, 11, 22, 23 }}
+    }};
+  };
+
+  struct PrismInfo {
+    static constexpr auto edges = std::array<std::array<uint8_t, 2>, 9>{{
+      { 0, 3 }, { 1, 4 }, { 2, 5 }, { 0, 1 }, { 0, 2 }, { 1, 2 }, { 3, 4 }, { 3, 5 }, { 4, 5 }
+    }};
+    static constexpr auto diagonals = std::array<std::array<uint8_t, 2>, 6>{{
+      { 3, 1 }, { 4, 0 }, { 3, 2 }, { 5, 0 }, { 4, 2 }, { 5, 1 }
+    }};
+    static constexpr auto faces = std::make_tuple(
+      QuadrilateralFaceInfo{{  0,  1,  3,  6,  9, 10 }},
+      QuadrilateralFaceInfo{{  0,  2,  4,  7, 11, 12 }},
+      QuadrilateralFaceInfo{{  1,  2,  5,  8, 13, 14 }},
+      TriangleFaceInfo{{ 3, 4, 5 }},
+      TriangleFaceInfo{{ 6, 7, 8 }}
+    );
+  };
+
+  struct PyramidInfo {
+    static constexpr auto edges = std::array<std::array<uint8_t, 2>, 8>{{
+      { 0, 2 }, { 1, 3 }, { 0, 1 }, { 2, 3 }, { 0, 4 }, { 1, 4 }, { 2, 4 }, { 3, 4 }
+    }};
+    static constexpr auto diagonals = std::array<std::array<uint8_t, 2>, 2>{{
+      { 2, 1 }, { 3, 0 }
+    }};
+    static constexpr auto faces = std::make_tuple(
+      QuadrilateralFaceInfo{{ 0, 1, 2, 3, 8, 9 }},
+      TriangleFaceInfo{{ 0, 4, 6 }},
+      TriangleFaceInfo{{ 1, 5, 7 }},
+      TriangleFaceInfo{{ 2, 4, 5 }},
+      TriangleFaceInfo{{ 3, 6, 7 }}
+    );
+  };
 
   /**
-   * \brief Compute orientation of quadrilateral-face with given index from range global vertex indices
+   * \brief Setup orientations of all (required faces) from vertex ids.
    *
-   * \param vertexIndices Range of global indices of the face
-   * \param subEntity Local index of the quadrilateral-face
-   *
-   * This assumes the orientations of the edges of the quadrilateral have already
-   * been computed and uses these orientations to avoid index comparisons.
-   * Since the quadrilateral orientation is not fully determined by the edge orientations,
-   * this requires additional index comparisons.
+   * \tparam handle2dFaces Enable computation of 2d face orientations
+   * \tparam GeometryTypeInfo Type describing the geometry of the element
+   * \param vertexIds A random access range of less-than comparable vertex ids.
    */
-  constexpr void computeQuadrilateralOrientation(const auto& vertexIndices, const auto& re, auto subEntity)
+  template<bool handle2dFaces, class GeometryTypeInfo>
+  static constexpr Data setup(const auto& vertexIds)
   {
-    // The following computes the local index i_min of the quadrilateral
-    // vertex with smallest index. I.e. it is equivalent to
-    //
-    //   std::size_t i_min = 0;
-    //   for(auto i: Dune::range(1, 4))
-    //     if (vertexIndices[i] < vertexIndices[i_min])
-    //       i_min = i;
-    //
-    // This code would always do 3 index comparisons although several of them have
-    // already been done for the edges. Hence we rather want to reuse the latter
-    // to save comparisons (for large index/id types). The following code maps
-    // the 16 possible outcomes of the edge comparisons to the index i which
-    // is then used to lookup i_min from a precomputed index table. Since i_min
-    // is from 0,..,3 we can represent the value by two bits and encode the
-    // lookup table as 16*2 bits. There are two cases (5 and 10), where i_min
-    // cannot be deduced from edge comparisons because the two vertices with the
-    // smallest index are not neighbors. These cases require an additional comparison
-    // of the indices of those two vertices.
-    //
-    // In contrast to the linear search above this reduces the total number of comparisons
-    // for a hexahedron from 36=12+6*4 to a number between 18=12+6 and 24=12+6*2,
-    // depending on the number of required non-neighbor comparisons.
-    //
-    // For index/id types that are cheap to compare like e.g. int, the code does
-    // not make a measurable difference. For larger types it is slightly faster.
-    constexpr uint32_t edgeOrientationsToMinVertex = 0b11'11'01'01'11'00'00'00'10'00'00'01'10'00'10'00;
-    auto edgeOrientations = (data_[re.subEntity(subEntity, 1, 0, 2)] << 0)
-                          | (data_[re.subEntity(subEntity, 1, 1, 2)] << 1)
-                          | (data_[re.subEntity(subEntity, 1, 2, 2)] << 2)
-                          | (data_[re.subEntity(subEntity, 1, 3, 2)] << 3);
-    std::size_t i_min = 0;
-    // In case 5 and 10 we need to do an extra comparison, because
-    // we cannot deduce i_min from edge orientations. In all other
-    // cases, we can lookup i_min by extracting two bits from the table.
-    if (edgeOrientations==5)
-      i_min = (vertexIndices[1] < vertexIndices[2]) ? 1 : 2;
-    else if (edgeOrientations==10)
-      i_min = (vertexIndices[0] < vertexIndices[3]) ? 0 : 3;
+    constexpr auto edges = GeometryTypeInfo::edges;
+
+    if constexpr(not handle2dFaces)
+      return compare(vertexIds, edges);
     else
-      i_min = getBitBlock<2>(edgeOrientationsToMinVertex, edgeOrientations);
-    // The lowest two bits of the faceOrientation indicate the number of
-    // counter clockwise rotations needed to map vertex i_min to vertex 0.
-    // The third bit indicates if we need a reflection to revert the order.
-    // The leading bit is always one to indicate that the face is a quadrilateral.
-    unsigned long faceOrientation = 0;
-    if (i_min==0)
-      faceOrientation = 0b1000 | ((vertexIndices[2] < vertexIndices[1]) << 2);
-    else if (i_min==1)
-      faceOrientation = 0b1011 | ((vertexIndices[0] < vertexIndices[3]) << 2);
-    else if (i_min==2)
-      faceOrientation = 0b1001 | ((vertexIndices[3] < vertexIndices[0]) << 2);
-    else if (i_min==3)
-      faceOrientation = 0b1010 | ((vertexIndices[1] < vertexIndices[2]) << 2);
-    // Set bits associated to this facet.
-    data_ |= (Data(faceOrientation) << facetBitOffset(subEntity));
+    {
+      constexpr auto diagonals = GeometryTypeInfo::diagonals;
+      constexpr auto faces = GeometryTypeInfo::faces;
+
+      // Do required vertex comparisons
+      auto pattern = (compare(vertexIds, diagonals) << edges.size()) | compare(vertexIds, edges);
+
+      // Compute edge orientation-index of each edge by shifting the respective comparison results
+      auto edgeOrientations = uint64_t(pattern & ((1u << edges.size()) - 1));
+
+      // Compute orientation-index of each face and shift it to the appropriate position.
+      auto faceOrientations = Dune::unpackIntegerSequence([&](auto... face) {
+        return ( (uint64_t(std::get<face>(faces).orientationIndex(pattern)) << facetBitOffset(face)) | ... );
+      }, std::make_index_sequence<std::tuple_size_v<decltype(faces)>>{});
+
+      return edgeOrientations | faceOrientations;
+    }
   }
 
 public:
@@ -356,44 +459,40 @@ public:
    *
    * The orientation will only be computed for sub-entities of the requested
    * codimensions. Codimensions larger than the grid dimension will be ignored.
+   *
+   * \note
+   * The entries of \p vertexIds will be accessed multiple times. If the ids
+   * are obtained from an `IndexSet` or `IdSet` of a grid, this is in general
+   * costly. In this case the ids should be cached before passing them to
+   * the constructor, such that `vertexIds[k]` is a cheap lookup.
    */
   template <class VertexIds, std::size_t... codims>
   FaceOrientations(const Dune::GeometryType& geometryType, const VertexIds& vertexIds, const Dune::index_constant<codims>&... codimensions)
     : data_(0)
   {
-    if constexpr ((dim == 1) or (sizeof...(codims)==0))
+    if constexpr ((dim <= 1) or (sizeof...(codims)==0) or ((codims>=dim) && ...) or ((codims==0) && ...))
       return;
 
-    // Get reference element
-    const auto& re = Dune::referenceElement<double,dim>(geometryType);
+    // Check if 2d face orientations have to be computed
+    constexpr bool handle2dFaces = (dim==3) and ((codims==(dim-2)) || ...);
 
-    // Access and store vertex ids only once
-    using Index = std::decay_t<decltype(vertexIds[0])>;
-    auto cachedVertexIds = std::array<Index, Dune::power(2, dim)>{};
-    for(auto k : Dune::range(re.size(dim)))
-      cachedVertexIds[k] = vertexIds[k];
-
-    // Subrange of face vertex ids
-    auto faceVertexIds = [&](auto faceIndex, auto faceCodim) {
-      return Dune::transformedRangeView(re.subEntities(faceIndex, faceCodim, dim), [&](auto localVertexIndex) {
-        return cachedVertexIds[localVertexIndex];
-      });
-    };
-
-    if constexpr ((dim > 1) and ((codims<=(dim-1)) || ...))
+    if constexpr (dim==2)
     {
-      for(auto subEntity : Dune::range(re.size(dim-1)))
-        computeEdgeOrientation(faceVertexIds(subEntity, dim-1), re, subEntity);
+      if (geometryType.isTriangle())
+        data_ = setup<handle2dFaces, TriangleInfo>(vertexIds);
+      else if (geometryType.isQuadrilateral())
+        data_ = setup<handle2dFaces, QuadrilateralInfo>(vertexIds);
     }
-    if constexpr ((dim == 3) and ((codims==(dim-2)) || ...))
+    if constexpr (dim==3)
     {
-      for(auto subEntity : Dune::range(re.size(1)))
-      {
-        if (re.type(subEntity, 1).isTriangle())
-          computeTriangleOrientation(faceVertexIds(subEntity, 1), re, subEntity);
-        if (re.type(subEntity, 1).isQuadrilateral())
-          computeQuadrilateralOrientation(faceVertexIds(subEntity, 1), re, subEntity);
-      }
+      if (geometryType.isTetrahedron())
+        data_ = setup<handle2dFaces, TetrahedronInfo>(vertexIds);
+      else if (geometryType.isHexahedron())
+        data_ = setup<handle2dFaces, HexahedronInfo>(vertexIds);
+      else if (geometryType.isPrism())
+        data_ = setup<handle2dFaces, PrismInfo>(vertexIds);
+      else if (geometryType.isPyramid())
+        data_ = setup<handle2dFaces, PyramidInfo>(vertexIds);
     }
   }
 
@@ -402,9 +501,9 @@ public:
    */
   std::size_t faceOrientationIndex(std::size_t subEntity, std::size_t codim) const
   {
-    if (codim == dim-1)
+    if ((dim>=2) and (codim == dim-1))
       return data_[subEntity];
-    if (codim == 1)
+    if ((dim==3) and (codim == 1))
       return ((data_ >> facetBitOffset(subEntity)) & singleFacetMask).to_ulong();
     return 0;
   }
@@ -615,21 +714,30 @@ public:
   template <class Element>
   FaceOrientations<dim> computeFaceOrientations(const Element& element) const
   {
-    const auto& re = Dune::referenceElement<double,dim>(element.type());
-    auto vertexIds = Dune::transformedRangeView(re.subEntities(0,0,dim), [&](auto localVertexIndex) {
-      if constexpr (requires { indexIdSet_->subIndex(element, 0, dim); })
-        return indexIdSet_->subIndex(element, localVertexIndex, dim);
-      else if constexpr (requires { indexIdSet_->subId(element, 0, dim); })
-        return indexIdSet_->subId(element, localVertexIndex, dim);
-    });
     using namespace Dune::Indices;
     auto k = order();
     if ((dim==1) or (k<3))
-      return FaceOrientations<dim>(element.type(), vertexIds);
-    else if ((k==3) and element.type().isTetrahedron())
-      return FaceOrientations<dim>(element.type(), vertexIds, _2);
+      return FaceOrientations<dim>();
     else
-      return FaceOrientations<dim>(element.type(), vertexIds, _2, _1);
+    {
+      // Cache the vertex ids/indices, because this is faster than accessing
+      // them multiple times.
+      auto vertexId = [&](auto i) {
+        if constexpr (requires { indexIdSet_->subIndex(element, 0, dim); })
+          return indexIdSet_->subIndex(element, i, dim);
+        else if constexpr (requires { indexIdSet_->subId(element, 0, dim); })
+          return indexIdSet_->subId(element, i, dim);
+      };
+      using Index = std::decay_t<decltype(vertexId(0))>;
+      auto cachedVertexIds = std::array<Index, Dune::power(2, dim)>{};
+      for(auto i : Dune::range(element.subEntities(dim)))
+        cachedVertexIds[i] = vertexId(i);
+
+      if ((k==3) and element.type().isTetrahedron())
+        return FaceOrientations<dim>(element.type(), cachedVertexIds, _2);
+      else
+        return FaceOrientations<dim>(element.type(), cachedVertexIds, _2, _1);
+    }
   }
 
   /**

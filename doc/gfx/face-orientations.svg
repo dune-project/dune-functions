@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="110mm"
+   height="60mm"
+   viewBox="0 0 110 60"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   sodipodi:docname="face-orientations.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:lockguides="false"
+     showgrid="true"
+     inkscape:zoom="1.5760577"
+     inkscape:cx="198.91403"
+     inkscape:cy="160.84436"
+     inkscape:window-width="1280"
+     inkscape:window-height="772"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       id="grid1"
+       units="mm"
+       originx="0"
+       originy="0"
+       spacingx="0.99999998"
+       spacingy="1"
+       empcolor="#ff0800"
+       empopacity="0.25098039"
+       color="#0000ff"
+       opacity="0.1254902"
+       empspacing="5"
+       enabled="true"
+       visible="true" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1">
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4" />
+    <rect
+       x="75.590553"
+       y="170.07874"
+       width="37.795277"
+       height="37.795277"
+       id="rect3" />
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4-4" />
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4-2" />
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4-3" />
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4-4-9" />
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4-0" />
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4-2-6" />
+    <rect
+       x="56.692917"
+       y="188.97636"
+       width="18.897638"
+       height="18.897636"
+       id="rect4-3-8" />
+  </defs>
+  <g
+     inkscape:label="Ebene 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="rect1"
+       width="30"
+       height="30"
+       x="15.000004"
+       y="15"
+       rx="1.0000006"
+       ry="1" />
+    <ellipse
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1"
+       cx="15"
+       cy="15"
+       rx="5"
+       ry="4.9999995" />
+    <ellipse
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1-1"
+       cx="45"
+       cy="15"
+       rx="5"
+       ry="4.9999995" />
+    <ellipse
+       style="fill:#ffffff;stroke:#cc1915;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1-3"
+       cx="15"
+       cy="45"
+       rx="5"
+       ry="4.9999995" />
+    <ellipse
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1-6"
+       ry="4.9999995"
+       rx="5"
+       cy="45"
+       cx="45" />
+    <text
+       xml:space="preserve"
+       transform="matrix(0.26458333,0,0,0.26458333,28.654228,-7.4828109)"
+       id="text3-8"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4-4);display:inline;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       inkscape:transform-center-x="73.885306"
+       inkscape:transform-center-y="8.0204444"><tspan
+         x="56.693359"
+         y="203.13281"
+         id="tspan9">1</tspan></text>
+    <rect
+       style="fill:#ffffff;stroke:#cc1915;stroke-width:1.78347;stroke-linecap:round;stroke-opacity:1"
+       id="rect2"
+       width="20.216528"
+       height="0.21652584"
+       x="19.891737"
+       y="44.891739"
+       rx="1.0219455"
+       ry="0.10826292" />
+    <text
+       xml:space="preserve"
+       transform="matrix(0.26458333,0,0,0.26458333,-1.3457722,-7.4828109)"
+       id="text3"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4);fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       inkscape:transform-center-x="73.885306"
+       inkscape:transform-center-y="8.0204444"><tspan
+         x="56.693359"
+         y="203.13281"
+         id="tspan10">0</tspan></text>
+    <g
+       id="layer1-8"
+       transform="translate(-15,-44.999998)"
+       style="fill:#000000;fill-opacity:1">
+      <text
+         xml:space="preserve"
+         transform="matrix(0.26458333,0,0,0.26458333,13.710038,7.8254057)"
+         id="text3-86"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4-2);display:inline;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         inkscape:transform-center-x="73.885306"
+         inkscape:transform-center-y="8.0204444"><tspan
+           x="56.693359"
+           y="203.13281"
+           id="tspan11">2</tspan></text>
+    </g>
+    <g
+       id="layer1-3"
+       transform="translate(25.007235,-34.721752)"
+       style="fill:#000000;fill-opacity:1">
+      <text
+         xml:space="preserve"
+         transform="matrix(0.26458333,0,0,0.26458333,3.6542279,-2.4828126)"
+         id="text3-80"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4-3);display:inline;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         inkscape:transform-center-x="73.885306"
+         inkscape:transform-center-y="8.0204444"><tspan
+           x="56.693359"
+           y="203.13281"
+           id="tspan12">3</tspan></text>
+    </g>
+    <rect
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="rect1-0"
+       width="30"
+       height="30"
+       x="65"
+       y="15"
+       rx="1.0000006"
+       ry="1" />
+    <ellipse
+       style="fill:#ffffff;stroke:#cc1915;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1-33"
+       cx="65"
+       cy="15"
+       rx="5"
+       ry="4.9999995" />
+    <ellipse
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1-1-3"
+       cx="95"
+       cy="15"
+       rx="5"
+       ry="4.9999995" />
+    <ellipse
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1-3-7"
+       cx="65"
+       cy="45"
+       rx="5"
+       ry="4.9999995" />
+    <ellipse
+       style="fill:#ffffff;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-opacity:1"
+       id="path1-6-3"
+       ry="4.9999995"
+       rx="5"
+       cy="45"
+       cx="95" />
+    <text
+       xml:space="preserve"
+       transform="matrix(0.26458333,0,0,0.26458333,78.53182,-7.4828122)"
+       id="text3-8-2"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4-4-9);display:inline;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       inkscape:transform-center-x="73.885306"
+       inkscape:transform-center-y="8.0204444"><tspan
+         x="56.693359"
+         y="203.13281"
+         id="tspan13">1</tspan></text>
+    <rect
+       style="fill:#ffffff;stroke:#cc1915;stroke-width:1.78171;stroke-linecap:round;stroke-opacity:1"
+       id="rect2-6"
+       width="20.21829"
+       height="0.21828991"
+       x="-90.109154"
+       y="14.890858"
+       rx="1.0116096"
+       ry="0.10914496"
+       transform="scale(-1,1)" />
+    <text
+       xml:space="preserve"
+       transform="matrix(0.26458333,0,0,0.26458333,48.53182,-7.4828122)"
+       id="text3-5"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4-0);display:inline;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       inkscape:transform-center-x="73.885306"
+       inkscape:transform-center-y="8.0204444"><tspan
+         x="56.693359"
+         y="203.13281"
+         id="tspan14">3</tspan></text>
+    <g
+       id="layer1-8-2"
+       transform="translate(34.877592,-44.999999)"
+       style="fill:#000000;fill-opacity:1">
+      <text
+         xml:space="preserve"
+         transform="matrix(0.26458333,0,0,0.26458333,13.710038,7.8254057)"
+         id="text3-86-6"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4-2-6);display:inline;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         inkscape:transform-center-x="73.885306"
+         inkscape:transform-center-y="8.0204444"><tspan
+           x="56.693359"
+           y="203.13281"
+           id="tspan15">0</tspan></text>
+    </g>
+    <g
+       id="layer1-3-8"
+       transform="translate(74.88483,-34.721753)"
+       style="fill:#000000;fill-opacity:1">
+      <text
+         xml:space="preserve"
+         transform="matrix(0.26458333,0,0,0.26458333,3.6542279,-2.4828126)"
+         id="text3-80-7"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:16px;line-height:125%;font-family:'Bitstream Vera Sans';-inkscape-font-specification:'Bitstream Vera Sans, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0px;word-spacing:0px;white-space:pre;shape-inside:url(#rect4-3-8);display:inline;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         inkscape:transform-center-x="73.885306"
+         inkscape:transform-center-y="8.0204444"><tspan
+           x="56.693359"
+           y="203.13281"
+           id="tspan16">2</tspan></text>
+    </g>
+  </g>
+</svg>
